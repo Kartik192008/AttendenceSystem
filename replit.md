@@ -1,6 +1,6 @@
-# [Project name]
+# Att Attendance Platform
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Att helps IIPS DAVV M.Tech IT Semester I students track lecture-wise attendance, plan safe skips, and stay above the 75% eligibility threshold.
 
 ## Run & Operate
 
@@ -30,7 +30,10 @@ _Populate as you build — non-obvious choices a reader couldn't infer from the 
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Lecture-wise attendance tracking for the 17 Aug–20 Dec 2026 semester window
+- Subject-wise percentage, recovery targets, and safe-skip planning
+- Academic calendar, timetable context, holiday/event editing, and settings
+- Local browser storage by default, with a portable Supabase schema and optional Google sign-in/sync setup under `supabase/`
 
 ## User preferences
 
