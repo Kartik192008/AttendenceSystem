@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Att Attendance Platform"
+description = "A focused attendance planner for IIPS DAVV M.Tech IT Semester I students. Track lecture-wise attendance, plan safe skips, and see exactly how many classes are needed to stay above the 75% eligibility threshold using the 2026 academic calendar and timetable."
+version = "1.0.0"
+id = "artifacts/att-attendance"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20016
+
+[services.development]
+run = "pnpm --filter @workspace/att-attendance run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/att-attendance", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/att-attendance/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20016"
+BASE_PATH = "/"
