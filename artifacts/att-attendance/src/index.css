@@ -225,16 +225,16 @@ h3 { font-size: 15px; }
 }
 @media (max-width: 680px) {
   .app-shell { display: block; }
-  .sidebar { width: 100%; height: auto; padding: 13px 15px; display: none; }
-  .sidebar.mobile-visible { display: block; }
-  .brand { padding: 0 4px 13px; }
-  .brand-sub { display: none; }
-  .nav-label, .sidebar-footer { display: none; }
-  .nav-list { display: flex; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
-  .nav-link { white-space: nowrap; padding: 9px 11px; font-size: 12px; }
+  .sidebar, .sidebar.mobile-visible { position: fixed; z-index: 30; inset: auto 0 0; width: 100%; height: 72px; padding: 5px 4px max(5px, env(safe-area-inset-bottom)); display: block; border-top: 1px solid hsl(216 20% 31%); box-shadow: 0 -8px 24px hsl(216 31% 18% / .12); }
+  .brand, .nav-label, .sidebar-footer { display: none; }
+  .nav-list { height: 100%; display: flex; align-items: stretch; justify-content: space-around; gap: 2px; overflow: visible; padding: 0; }
+  .nav-link { flex: 1 1 20%; min-width: 0; white-space: normal; flex-direction: column; justify-content: center; gap: 4px; padding: 6px 2px; border-radius: 9px; font-size: 10px; line-height: 1.1; text-align: center; }
+  .nav-icon { width: 19px; height: 19px; }
   .topbar { padding: 0 17px; height: 58px; }
+  .mobile-menu { display: none; }
   .top-actions .btn:not(.btn-icon) { display: none; }
-  .content { padding: 25px 15px 40px; }
+  .breadcrumb { max-width: 72%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+  .content { padding: 25px 15px 98px; }
   .page-heading { display: block; }
   .page-heading .btn { margin-top: 16px; width: 100%; }
   .metric-grid { gap: 9px; }
@@ -245,6 +245,18 @@ h3 { font-size: 15px; }
   .today-callout { display: block; }
   .today-callout .btn { margin-top: 12px; }
   .two-col { grid-template-columns: 1fr; }
+  .input, .select, .btn { min-height: 44px; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .filters > :first-child, .filters > .segmented, .filters > .btn { grid-column: 1 / -1; }
+  .filters .input-search, .filters .select, .filters input[type='date'] { width: 100%; min-width: 0; }
+  .segmented { justify-content: space-between; }
+  .segment { flex: 1; min-height: 38px; }
+  .table-wrap { -webkit-overflow-scrolling: touch; border-radius: 0 0 16px 16px; }
+  .table { min-width: 680px; }
+  .table td, .table th { padding-left: 13px; padding-right: 13px; }
+  .card-pad { padding: 18px 16px; }
+  .list-row { align-items: flex-start; }
+  .toast { left: 15px; right: 15px; bottom: 84px; text-align: center; }
   .calendar-grid { padding: 0 5px 8px; }
   .day-cell { min-height: 58px; padding: 5px; }
   .event-chip { font-size: 9px; margin-top: 5px; }
