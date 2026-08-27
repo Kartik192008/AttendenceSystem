@@ -27,10 +27,11 @@ import {
 } from 'lucide-react';
 import { Link, Route, Switch, useLocation } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
+import LoginPage from '@/pages/login';
 import NotFound from '@/pages/not-found';
 import type { AppData, AttendanceStatus, CalendarEvent, Lecture, Subject, UserProfile } from '@/lib/types';
-import { storage } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
+import { fetchData, saveData } from '@/lib/api';
 
 const APP_TODAY = new Date().toISOString().slice(0, 10);
 const START = '2026-08-17';
@@ -103,21 +104,65 @@ function neededForThreshold(present: number, total: number, threshold: number) {
 function skipBuffer(present: number, total: number, threshold: number) { return Math.max(0, Math.floor((100 * present - threshold * total) / threshold)); }
 
 function App() {
-  const [data, setData] = useState<AppData>(() => storage.load() ?? initialData());
+  const [data, setData] = useState<AppData | null>(null);
   const [toast, setToast] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(() => supabase.isSignedIn());
-  useEffect(() => { if (supabase.consumeCallback()) { setSignedIn(true); setToast('Google sign-in complete.'); } }, []);
-  useEffect(() => { storage.save(data); }, [data]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => { if (supabase.consumeCallback()) { setSignedIn(true); } }, []);
+
+  useEffect(() => {
+    if (!signedIn) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    fetchData()
+      .then((remote) => {
+        if (cancelled) return;
+        setData((current) => {
+          if (!current) return remote;
+          return remote;
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setData(initialData());
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [signedIn]);
+
+  useEffect(() => {
+    if (!data || !signedIn) return;
+    const timer = window.setTimeout(() => {
+      saveData(data).catch(() => {});
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [data, signedIn]);
+
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); }, [toast]);
   const notify = (message: string) => setToast(message);
-  const updateLecture = (lecture: Lecture) => setData((current) => ({ ...current, lectures: current.lectures.map((item) => item.id === lecture.id ? lecture : item) }));
-  const addLecture = (lecture: Lecture) => setData((current) => ({ ...current, lectures: [...current.lectures, lecture] }));
-  const deleteLecture = (id: string) => setData((current) => ({ ...current, lectures: current.lectures.filter((item) => item.id !== id) }));
-  const updateProfile = (profile: UserProfile) => setData((current) => ({ ...current, profile }));
-  const updateEvents = (events: CalendarEvent[]) => setData((current) => ({ ...current, events }));
-  const sync = async () => { try { await supabase.sync(data); notify('Your attendance is synced to Supabase.'); } catch (error) { notify(error instanceof Error ? error.message : 'Supabase sync failed.'); } };
-  return <ErrorBoundary resetKey={window.location.pathname}><Shell mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} signedIn={signedIn}><Switch><Route path="/"><Dashboard data={data} onLectureUpdate={updateLecture} notify={notify} /></Route><Route path="/attendance"><Attendance data={data} onLectureUpdate={updateLecture} onLectureAdd={addLecture} onLectureDelete={deleteLecture} notify={notify} /></Route><Route path="/subjects"><Subjects data={data} /></Route><Route path="/calendar"><AcademicCalendar data={data} onEventsChange={updateEvents} notify={notify} /></Route><Route path="/settings"><SettingsPage data={data} onSave={updateProfile} onSync={sync} signedIn={signedIn} onSignIn={() => { supabase.signInWithGoogle(); }} onSignOut={() => { supabase.signOut(); setSignedIn(false); notify('Signed out of Supabase.'); }} notify={notify} /></Route><Route component={NotFound} /></Switch></Shell>{toast && <div className="toast" data-testid="status-toast">{toast}</div>}</ErrorBoundary>;
+  const updateLecture = (lecture: Lecture) => setData((current) => current ? { ...current, lectures: current.lectures.map((item) => item.id === lecture.id ? lecture : item) } : current);
+  const addLecture = (lecture: Lecture) => setData((current) => current ? { ...current, lectures: [...current.lectures, lecture] } : current);
+  const deleteLecture = (id: string) => setData((current) => current ? { ...current, lectures: current.lectures.filter((item) => item.id !== id) } : current);
+  const updateProfile = (profile: UserProfile) => setData((current) => current ? { ...current, profile } : current);
+  const updateEvents = (events: CalendarEvent[]) => setData((current) => current ? { ...current, events } : current);
+  const sync = async () => { try { await saveData(data!); notify('Your attendance is synced to Supabase.'); } catch (error) { notify(error instanceof Error ? error.message : 'Supabase sync failed.'); } };
+
+  if (!signedIn) {
+    return <LoginPage />;
+  }
+
+  if (loading || !data) {
+    return <div className="app-shell"><div className="main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div className="subheading">Loading your data...</div></div></div>;
+  }
+
+  return <ErrorBoundary resetKey={window.location.pathname}><Shell mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} signedIn={signedIn}><Switch><Route path="/"><Dashboard data={data} onLectureUpdate={updateLecture} notify={notify} /></Route><Route path="/attendance"><Attendance data={data} onLectureUpdate={updateLecture} onLectureAdd={addLecture} onLectureDelete={deleteLecture} notify={notify} /></Route><Route path="/subjects"><Subjects data={data} /></Route><Route path="/calendar"><AcademicCalendar data={data} onEventsChange={updateEvents} notify={notify} /></Route><Route path="/settings"><SettingsPage data={data} onSave={updateProfile} onSync={sync} signedIn={signedIn} onSignIn={() => { supabase.signInWithGoogle(); }} onSignOut={() => { supabase.signOut(); setSignedIn(false); notify('Signed out.'); }} notify={notify} /></Route><Route component={NotFound} /></Switch></Shell>{toast && <div className="toast" data-testid="status-toast">{toast}</div>}</ErrorBoundary>;
 }
 
 function Shell({ children, mobileOpen, setMobileOpen, signedIn }: { children: React.ReactNode; mobileOpen: boolean; setMobileOpen: (value: boolean) => void; signedIn: boolean }) {
