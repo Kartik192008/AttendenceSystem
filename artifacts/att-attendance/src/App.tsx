@@ -93,7 +93,7 @@ function seedLectures(): Lecture[] {
 }
 
 function initialData(): AppData {
-  return { subjects, lectures: seedLectures(), events: calendarSeed, profile: { name: 'IIPS M.Tech IT · Batch 2026', email: 'student@iips.edu.in', threshold: 75, semesterStart: START, semesterEnd: END } };
+  return { dataVersion: 4, subjects, lectures: seedLectures(), events: calendarSeed, profile: { name: 'IIPS M.Tech IT · Batch 2026', email: 'student@iips.edu.in', threshold: 75, semesterStart: START, semesterEnd: END } };
 }
 
 function getSubject(data: AppData, id: string) { return data.subjects.find((subject) => subject.id === id) ?? data.subjects[0]; }

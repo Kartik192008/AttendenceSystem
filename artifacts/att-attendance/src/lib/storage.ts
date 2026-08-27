@@ -1,12 +1,14 @@
 import type { AppData } from './types';
 
-const STORAGE_KEY = 'att-attendance-v3';
+const STORAGE_KEY = 'att-attendance-v4';
+const DATA_VERSION = 4;
 
 export const storage = {
   load(): AppData | null {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as AppData) : null;
+      const parsed = raw ? (JSON.parse(raw) as AppData) : null;
+      return parsed?.dataVersion === DATA_VERSION ? parsed : null;
     } catch {
       return null;
     }

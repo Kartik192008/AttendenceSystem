@@ -36,6 +36,7 @@ export type UserProfile = {
 };
 
 export type AppData = {
+  dataVersion: number;
   subjects: Subject[];
   lectures: Lecture[];
   events: CalendarEvent[];
