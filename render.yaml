@@ -1,4 +1,17 @@
 services:
+  - type: web
+    name: att-api
+    runtime: node
+    buildCommand: corepack enable && pnpm install && cd artifacts/api-server && pnpm run build
+    startCommand: cd artifacts/api-server && pnpm run start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+    healthCheckPath: /api/healthz
   - type: static
     name: att-attendance
     buildCommand: corepack enable && pnpm install && cd artifacts/att-attendance && PORT=5173 BASE_PATH=/ pnpm run build
