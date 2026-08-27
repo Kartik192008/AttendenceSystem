@@ -97,7 +97,7 @@
 .app-shell { min-height: 100dvh; display: flex; background: hsl(var(--background)); }
 .sidebar { width: 250px; flex: 0 0 250px; background: hsl(216 31% 18%); color: hsl(42 40% 96%); padding: 24px 16px; display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 11px; padding: 4px 10px 34px; }
-.brand-mark { width: 34px; height: 34px; border-radius: 10px 10px 10px 3px; background: hsl(var(--accent)); color: hsl(216 31% 15%); display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+.brand-mark { color: hsl(42 40% 96%); font-weight: 700; font-size: 26px; display: flex; align-items: center; justify-content: center; }
 .brand-name { font-size: 25px; font-weight: 700; letter-spacing: -0.08em; }
 .brand-sub { color: hsl(42 20% 72%); font: 10px var(--app-font-mono); letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
 .nav-label { color: hsl(42 20% 66%); font: 10px var(--app-font-mono); letter-spacing: .12em; text-transform: uppercase; padding: 0 12px 10px; }
