@@ -1,7 +1,6 @@
 services:
-  - type: web
+  - type: static
     name: att-attendance
-    runtime: static
     buildCommand: corepack enable && pnpm install && cd artifacts/att-attendance && PORT=5173 BASE_PATH=/ pnpm run build
     staticPublishPath: ./artifacts/att-attendance/dist/public
     envVars:
