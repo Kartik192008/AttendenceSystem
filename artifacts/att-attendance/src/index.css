@@ -248,12 +248,14 @@ h3 { font-size: 15px; }
   .today-callout { display: block; }
   .today-callout .btn { margin-top: 12px; }
   .two-col { grid-template-columns: 1fr; }
-  .input, .select, .btn { min-height: 44px; }
+  .input, .select, .btn { min-height: 48px; }
   .filters { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
   .filters > :first-child, .filters > .segmented, .filters > .btn { grid-column: 1 / -1; }
   .filters .input-search, .filters .select, .filters input[type='date'] { width: 100%; min-width: 0; }
   .segmented { justify-content: space-between; }
-  .segment { flex: 1; min-height: 38px; }
+  .segment { flex: 1; min-height: 44px; }
+  .today-actions, .timeline-actions { flex-direction: column; gap: 8px; width: 100%; }
+  .today-actions > button, .timeline-actions > button { flex: 1 1 100%; width: 100%; min-height: 48px; }
   .table-wrap { -webkit-overflow-scrolling: touch; border-radius: 0 0 16px 16px; }
   .table { min-width: 680px; }
   .table td, .table th { padding-left: 13px; padding-right: 13px; }

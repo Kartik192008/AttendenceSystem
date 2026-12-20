@@ -476,7 +476,7 @@ function TodayRow({ lecture, subject, onUpdate, notify }: { lecture: Lecture; su
       <div>
         <div className="list-title"><span className="timeline-dot" style={{ background: subject.color }} />{subject.name}</div>
         <div className="list-meta">{subject.code} · {subject.type === 'lab' ? 'Lab session' : 'Lecture'}</div>
-        <div style={{ display: 'flex', gap: 6, marginTop: 9 }}>
+                    <div className="timeline-actions" style={{ display: 'flex', gap: 6, marginTop: 9 }}>
           {lecture.status === 'upcoming' ? (
             <>
               <button className="btn btn-primary" style={{ padding: '6px 9px', fontSize: 11 }} data-testid={`button-present-${lecture.id}`} onClick={() => mark('present')}><Check className="icon" /> Present</button>
@@ -563,7 +563,7 @@ function Attendance({ data, onLectureUpdate, onLectureAdd, onLectureDelete, noti
                   <div>
                     <div className="list-title"><span className="timeline-dot" style={{ background: subject.color }} />{subject.name}</div>
                     <div className="list-meta">{subject.code} · {subject.type === 'lab' ? 'Lab session' : 'Lecture'}</div>
-                    <div style={{ display: 'flex', gap: 6, marginTop: 9 }}>
+        <div className="today-actions" style={{ display: 'flex', gap: 6, marginTop: 9 }}>
                       <span className={`status-pill status-${lecture.status}`}>{lecture.status}</span>
                       <button className="btn btn-quiet" style={{ padding: '5px 7px', fontSize: 11 }} onClick={() => setModal(lecture)}>Edit</button>
                       <button className="btn btn-quiet" style={{ padding: '5px 7px', fontSize: 11, color: 'hsl(var(--destructive))' }} onClick={() => remove(lecture.id)}>Remove</button>
