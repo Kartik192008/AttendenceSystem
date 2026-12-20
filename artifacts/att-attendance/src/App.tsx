@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
+  BookOpen,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -31,6 +32,7 @@ import {
 import { Link, Route, Switch, useLocation } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
+import SyllabusPage from '@/pages/syllabus';
 import type { AppData, AttendanceStatus, CalendarEvent, Lecture, Subject, UserProfile } from '@/lib/types';
 import { storage } from '@/lib/storage';
 
@@ -186,6 +188,7 @@ function App() {
           <Route path="/attendance"><Attendance data={data!} onLectureUpdate={updateLecture} onLectureAdd={addLecture} onLectureDelete={deleteLecture} notify={notify} /></Route>
           <Route path="/subjects"><Subjects data={data!} /></Route>
           <Route path="/calendar"><AcademicCalendar data={data!} onEventsChange={updateEvents} notify={notify} /></Route>
+          <Route path="/syllabus"><SyllabusPage /></Route>
           <Route path="/settings"><SettingsPage data={data!} onSave={updateProfile} onExport={handleExport} onImport={handleImport} notify={notify} /></Route>
           <Route component={NotFound} />
         </Switch>
@@ -202,6 +205,7 @@ function Shell({ children, mobileOpen, setMobileOpen }: { children: React.ReactN
     { href: '/attendance', label: 'Attendance log', icon: ClipboardList },
     { href: '/subjects', label: 'Subjects & planner', icon: Gauge },
     { href: '/calendar', label: 'Academic calendar', icon: CalendarDays },
+    { href: '/syllabus', label: 'Syllabus', icon: BookOpen },
     { href: '/settings', label: 'Settings & backup', icon: Settings },
   ];
   return (
