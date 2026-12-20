@@ -38,34 +38,33 @@ const APP_TODAY = new Date().toISOString().slice(0, 10);
 
 // IIPS DAVV · M.Tech IT · 2026-27 · Semester II
 // Revise these dates in Settings if the department updates the academic calendar.
-const START = '2027-02-01';
+const START = '2026-12-17';
 const END = '2027-06-30';
 
 const subjects: Subject[] = [
-  { id: 'algo', code: 'IT-501', name: 'Advanced Algorithms', faculty: 'Department faculty', type: 'theory', credits: 4, color: '#1d8f88' },
-  { id: 'ml', code: 'IT-502', name: 'Machine Learning', faculty: 'Department faculty', type: 'theory', credits: 4, color: '#e8794f' },
-  { id: 'cloud', code: 'IT-503', name: 'Cloud Computing', faculty: 'Department faculty', type: 'theory', credits: 4, color: '#7c6aa6' },
-  { id: 'spm', code: 'IT-504', name: 'Software Project Management', faculty: 'Department faculty', type: 'theory', credits: 3, color: '#c27f32' },
-  { id: 'elective', code: 'IT-505', name: 'Elective (Data Science / IoT)', faculty: 'Department faculty', type: 'theory', credits: 3, color: '#347c9a' },
-  { id: 'ml-lab', code: 'IT-506', name: 'Machine Learning Lab', faculty: 'Department faculty', type: 'lab', credits: 2, color: '#bd5878' },
-  { id: 'cloud-lab', code: 'IT-507', name: 'Cloud Computing Lab', faculty: 'Department faculty', type: 'lab', credits: 2, color: '#718b49' },
-  { id: 'seminar', code: 'IT-508', name: 'Seminar & Minor Project', faculty: 'Department panel', type: 'viva', credits: 2, color: '#4d6079' },
+  { id: 'it201', code: 'IT-201', name: 'Mathematics-II', faculty: 'Dr. Naresh Dembla', type: 'theory', credits: 4, color: '#1d8f88' },
+  { id: 'it201a', code: 'IT-201A', name: 'Chemistry and Environment Sciences', faculty: 'Visiting Faculty', type: 'theory', credits: 3, color: '#e8794f' },
+  { id: 'it204a', code: 'IT-204A', name: 'Data & Computer Communication', faculty: 'Dr. Rupesh Sendre', type: 'theory', credits: 4, color: '#7c6aa6' },
+  { id: 'it206c', code: 'IT-206C', name: 'C++ Programming', faculty: 'Ms. Kirti Vijayvargia', type: 'theory', credits: 4, color: '#c27f32' },
+  { id: 'it203a', code: 'IT-203A', name: 'Digital Computer Organization', faculty: 'Ms. Deepshikha Namdeo', type: 'theory', credits: 4, color: '#347c9a' },
+  { id: 'it207b', code: 'IT-207B', name: 'C++ Programming Lab (Lab 3)', faculty: 'Visiting Faculty', type: 'lab', credits: 2, color: '#bd5878' },
 ];
 
 const schedule: Record<number, { subjectId: string; startTime: string; endTime: string }[]> = {
-  1: [{ subjectId: 'algo', startTime: '10:00', endTime: '11:00' }, { subjectId: 'ml', startTime: '11:00', endTime: '12:00' }, { subjectId: 'cloud', startTime: '12:00', endTime: '13:00' }, { subjectId: 'spm', startTime: '14:00', endTime: '15:00' }],
-  2: [{ subjectId: 'ml', startTime: '10:00', endTime: '11:00' }, { subjectId: 'algo', startTime: '11:00', endTime: '12:00' }, { subjectId: 'elective', startTime: '12:00', endTime: '13:00' }, { subjectId: 'cloud', startTime: '14:00', endTime: '15:00' }],
-  3: [{ subjectId: 'cloud', startTime: '10:00', endTime: '11:00' }, { subjectId: 'spm', startTime: '11:00', endTime: '12:00' }, { subjectId: 'ml-lab', startTime: '13:00', endTime: '15:00' }],
-  4: [{ subjectId: 'elective', startTime: '10:00', endTime: '11:00' }, { subjectId: 'algo', startTime: '11:00', endTime: '12:00' }, { subjectId: 'cloud-lab', startTime: '13:00', endTime: '15:00' }],
-  5: [{ subjectId: 'seminar', startTime: '10:00', endTime: '12:00' }, { subjectId: 'ml', startTime: '13:00', endTime: '14:00' }, { subjectId: 'algo', startTime: '14:00', endTime: '15:00' }],
+  1: [{ subjectId: 'it206c', startTime: '13:00', endTime: '14:00' }, { subjectId: 'it204a', startTime: '14:00', endTime: '15:00' }, { subjectId: 'it201', startTime: '15:00', endTime: '16:00' }, { subjectId: 'it201a', startTime: '16:00', endTime: '17:00' }],
+  2: [{ subjectId: 'it206c', startTime: '13:00', endTime: '14:00' }, { subjectId: 'it204a', startTime: '14:00', endTime: '15:00' }, { subjectId: 'it201', startTime: '15:00', endTime: '16:00' }, { subjectId: 'it201a', startTime: '16:00', endTime: '17:00' }],
+  3: [{ subjectId: 'it206c', startTime: '13:00', endTime: '14:00' }, { subjectId: 'it203a', startTime: '14:00', endTime: '15:00' }, { subjectId: 'it201', startTime: '15:00', endTime: '16:00' }, { subjectId: 'it201a', startTime: '16:00', endTime: '17:00' }],
+  4: [{ subjectId: 'it206c', startTime: '13:00', endTime: '14:00' }, { subjectId: 'it203a', startTime: '14:00', endTime: '15:00' }, { subjectId: 'it201', startTime: '15:00', endTime: '16:00' }, { subjectId: 'it201a', startTime: '16:00', endTime: '17:00' }],
+  5: [{ subjectId: 'it204a', startTime: '13:00', endTime: '14:00' }, { subjectId: 'it203a', startTime: '14:00', endTime: '15:00' }, { subjectId: 'it207b', startTime: '15:00', endTime: '17:00' }],
+  6: [{ subjectId: 'it204a', startTime: '13:00', endTime: '14:00' }, { subjectId: 'it203a', startTime: '14:00', endTime: '15:00' }, { subjectId: 'it207b', startTime: '15:00', endTime: '17:00' }],
 };
 
 const calendarSeed: CalendarEvent[] = [
-  { id: 'e-1', date: '2027-02-01', label: 'Semester II begins', type: 'milestone' },
-  { id: 'e-2', date: '2027-03-15', label: 'Mid semester exam', type: 'exam' },
-  { id: 'e-3', date: '2027-03-29', label: 'Holi', type: 'holiday' },
-  { id: 'e-4', date: '2027-04-14', label: 'Ambedkar Jayanti', type: 'holiday' },
-  { id: 'e-5', date: '2027-05-01', label: 'Labour Day', type: 'holiday' },
+  { id: 'e-1', date: '2026-12-17', label: 'Semester II begins', type: 'milestone' },
+  { id: 'e-2', date: '2026-12-25', label: 'Christmas', type: 'holiday' },
+  { id: 'e-3', date: '2027-01-01', label: 'New Year', type: 'holiday' },
+  { id: 'e-4', date: '2027-03-15', label: 'Mid semester exam (tentative)', type: 'exam' },
+  { id: 'e-5', date: '2027-04-14', label: 'Ambedkar Jayanti', type: 'holiday' },
   { id: 'e-6', date: '2027-05-24', label: 'End semester exam begins', type: 'exam' },
   { id: 'e-7', date: '2027-06-10', label: 'End semester exam ends', type: 'exam' },
   { id: 'e-8', date: '2027-06-30', label: 'Semester ends', type: 'milestone' },
@@ -92,7 +91,7 @@ function seedLectures(): Lecture[] {
 
 function initialData(): AppData {
   return {
-    dataVersion: 5,
+    dataVersion: 6,
     subjects,
     lectures: seedLectures(),
     events: calendarSeed,
@@ -159,7 +158,7 @@ function App() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result as string) as AppData;
-        if (!parsed || parsed.dataVersion !== 5) throw new Error('Unsupported backup version.');
+        if (!parsed || parsed.dataVersion !== 6) throw new Error('Unsupported backup version.');
         setData(parsed);
         storage.save(parsed);
         notify('Backup restored to this device.');
@@ -605,14 +604,21 @@ function PlannerStat({ label, value, accent }: { label: string; value: string; a
 }
 
 function AcademicCalendar({ data, onEventsChange, notify }: { data: AppData; onEventsChange: (events: CalendarEvent[]) => void; notify: (message: string) => void }) {
-  const [month, setMonth] = useState(1);
+  const [cursor, setCursor] = useState(new Date(2026, 11, 1));
   const [eventModal, setEventModal] = useState<CalendarEvent | 'new' | null>(null);
-  const year = 2027;
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
   const first = new Date(year, month, 1);
   const days = new Date(year, month + 1, 0).getDate();
   const leading = (first.getDay() + 6) % 7;
   const cells = Array.from({ length: Math.ceil((leading + days) / 7) * 7 }, (_, index) => index - leading + 1);
   const eventsFor = (day: number) => data.events.filter((event) => event.date === `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+  const shiftMonth = (delta: number) => {
+    const next = new Date(year, month + delta, 1);
+    const min = new Date(2026, 11, 1);
+    const max = new Date(2027, 5, 1);
+    setCursor(next < min || next > max ? cursor : next);
+  };
   const saveEvent = (event: CalendarEvent) => {
     const exists = data.events.some((item) => item.id === event.id);
     onEventsChange(exists ? data.events.map((item) => item.id === event.id ? event : item) : [...data.events, event]);
@@ -636,8 +642,8 @@ function AcademicCalendar({ data, onEventsChange, notify }: { data: AppData; onE
               <h2>{new Intl.DateTimeFormat('en-IN', { month: 'long' }).format(first)}</h2>
             </div>
             <div className="month-nav">
-              <button className="btn btn-icon" aria-label="Previous month" onClick={() => setMonth(Math.max(1, month - 1))} data-testid="button-previous-month"><ChevronLeft className="icon" /></button>
-              <button className="btn btn-icon" aria-label="Next month" onClick={() => setMonth(Math.min(6, month + 1))} data-testid="button-next-month"><ChevronRight className="icon" /></button>
+              <button className="btn btn-icon" aria-label="Previous month" onClick={() => shiftMonth(-1)} data-testid="button-previous-month"><ChevronLeft className="icon" /></button>
+              <button className="btn btn-icon" aria-label="Next month" onClick={() => shiftMonth(1)} data-testid="button-next-month"><ChevronRight className="icon" /></button>
             </div>
           </div>
           <div className="calendar-grid">
