@@ -212,10 +212,10 @@ function Shell({ children, mobileOpen, setMobileOpen }: { children: React.ReactN
     <div className="app-shell">
       <aside className={`sidebar ${mobileOpen ? 'mobile-visible' : ''}`} data-testid="sidebar">
         <div className="brand">
-          <div className="brand-mark">A</div>
+          <img className="brand-logo" src="/logo.png" alt="IIPS Att" />
           <div>
-            <div className="brand-name">Att</div>
-            <div className="brand-sub">Attendance management</div>
+            <div className="brand-name">IIPS Att</div>
+            <div className="brand-sub">DAVV · M.Tech IT</div>
           </div>
         </div>
         <div className="nav-label">Semester II · 2026-27</div>
@@ -252,7 +252,10 @@ function Shell({ children, mobileOpen, setMobileOpen }: { children: React.ReactN
           <button className="btn btn-icon mobile-menu" aria-label="Open navigation" data-testid="button-open-menu" onClick={() => setMobileOpen(!mobileOpen)}>
             <Menu className="icon" />
           </button>
-          <div className="breadcrumb" data-testid="text-breadcrumb">Semester II</div>
+          <div className="topbar-left">
+            <img className="topbar-logo" src="/logo.png" alt="" />
+            <div className="breadcrumb" data-testid="text-breadcrumb">Semester II</div>
+          </div>
           <div className="top-actions"></div>
         </header>
         {children}
