@@ -153,13 +153,44 @@ function App() {
     if (!data) return;
     const workbook = XLSX.utils.book_new();
 
+    const completed = data.lectures.filter((lecture) => lecture.status === 'present' || lecture.status === 'absent');
+    const present = completed.filter((lecture) => lecture.status === 'present').length;
+    const overall = completed.length ? Math.round((present / completed.length) * 100) : 0;
+
+    const subjectMap = new Map(data.subjects.map((s) => [s.id, s]));
+    const subjectStats = data.subjects.map((subject) => {
+      const rows = completed.filter((lecture) => lecture.subjectId === subject.id);
+      const p = rows.filter((row) => row.status === 'present').length;
+      return {
+        'Subject code': subject.code,
+        'Subject name': subject.name,
+        Faculty: subject.faculty,
+        Type: subject.type,
+        Credits: subject.credits,
+        'Classes held': rows.length,
+        Present: p,
+        Absent: rows.length - p,
+        'Attendance (%)': rows.length ? Math.round((p / rows.length) * 100) : 0,
+        Threshold: `${data.profile.threshold}%`,
+        Status: rows.length ? (Math.round((p / rows.length) * 100) >= data.profile.threshold ? 'Above threshold' : 'Below threshold') : 'No records',
+      };
+    });
+
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet([{
       'Profile label': data.profile.name,
       Email: data.profile.email,
       'Minimum attendance threshold (%)': data.profile.threshold,
       'Semester start': data.profile.semesterStart,
       'Semester end': data.profile.semesterEnd,
-    }]), 'Profile');
+      'Classes held (total)': completed.length,
+      'Present (total)': present,
+      'Absent (total)': completed.length - present,
+      'Overall attendance (%)': overall,
+      Status: overall >= data.profile.threshold ? 'Above threshold' : 'Below threshold',
+      'Export generated on': new Date().toISOString().slice(0, 10),
+    }]), 'Overview');
+
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(subjectStats), 'Subject summary');
 
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data.subjects.map((s) => ({
       ID: s.id,
@@ -171,15 +202,23 @@ function App() {
       Color: s.color,
     }))), 'Subjects');
 
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data.lectures.map((l) => ({
-      ID: l.id,
-      Date: l.date,
-      'Subject ID': l.subjectId,
-      'Start time': l.startTime,
-      'End time': l.endTime,
-      Status: l.status,
-      Note: l.note,
-    }))), 'Attendance logs');
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data.lectures.map((l) => {
+      const subject = subjectMap.get(l.subjectId);
+      const date = new Date(`${l.date}T12:00:00`);
+      return {
+        ID: l.id,
+        Date: l.date,
+        Day: date.toLocaleDateString('en-IN', { weekday: 'short' }),
+        'Subject code': subject?.code ?? '',
+        'Subject name': subject?.name ?? '',
+        Faculty: subject?.faculty ?? '',
+        Type: subject?.type ?? '',
+        'Start time': l.startTime,
+        'End time': l.endTime,
+        Status: l.status,
+        Note: l.note ?? '',
+      };
+    })), 'Attendance logs');
 
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data.events.map((e) => ({
       ID: e.id,
@@ -217,32 +256,33 @@ function App() {
       try {
         const ab = reader.result as ArrayBuffer;
         const workbook = XLSX.read(ab, { type: 'array' });
+        const sheetNames = workbook.SheetNames;
         const readSheet = (name: string) => {
           const ws = workbook.Sheets[name];
-          return ws ? (XLSX.utils.sheet_to_json(ws, { raw: true }) as Record<string, unknown>[]) : [];
+          return ws ? (XLSX.utils.sheet_to_json(ws, { raw: true }) as Record<string, unknown>[]) : null;
         };
-        const profileRows = readSheet('Profile');
-        const subjects = readSheet('Subjects') as Subject[];
-        const lectures = readSheet('Attendance logs') as Lecture[];
-        const events = readSheet('Calendar events') as CalendarEvent[];
-        const profile = profileRows[0] ?? {};
+        const profileRows = readSheet('Profile') ?? readSheet('Overview');
+        const subjectsRaw = readSheet('Subjects');
+        const lecturesRaw = readSheet('Attendance logs');
+        const eventsRaw = readSheet('Calendar events');
+        const profile = (profileRows?.[0] ?? {}) as Record<string, unknown>;
 
         const restored: AppData = {
           dataVersion: 8,
-          subjects: subjects.length ? subjects : data.subjects,
-          lectures: lectures.length ? lectures : data.lectures,
-          events: events.length ? events : data.events,
+          subjects: subjectsRaw ? (subjectsRaw as Subject[]) : data.subjects,
+          lectures: lecturesRaw ? (lecturesRaw as Lecture[]) : data.lectures,
+          events: eventsRaw ? (eventsRaw as CalendarEvent[]) : data.events,
           profile: {
-            name: String(profile['Profile label'] ?? data.profile.name),
+            name: String(profile['Profile label'] ?? profile['Name'] ?? data.profile.name),
             email: String(profile.Email ?? data.profile.email),
-            threshold: Number(profile['Minimum attendance threshold (%)'] ?? data.profile.threshold),
+            threshold: Number(profile['Minimum attendance threshold (%)'] ?? (typeof profile['Threshold'] === 'string' ? profile['Threshold'].replace('%', '') : undefined) ?? data.profile.threshold),
             semesterStart: String(profile['Semester start'] ?? data.profile.semesterStart),
             semesterEnd: String(profile['Semester end'] ?? data.profile.semesterEnd),
           },
         };
         setData(restored);
         storage.save(restored);
-        notify('Backup restored from Excel file.');
+        notify('Platform restored from Excel file — all data replaced.');
       } catch (error) {
         notify(error instanceof Error ? error.message : 'Invalid backup file.');
       }
