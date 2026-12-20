@@ -36,10 +36,11 @@ import { storage } from '@/lib/storage';
 
 const APP_TODAY = new Date().toISOString().slice(0, 10);
 
-// IIPS DAVV · M.Tech IT · 2026-27 · Semester II
-// Revise these dates in Settings if the department updates the academic calendar.
-const START = '2026-12-17';
-const END = '2027-06-30';
+// IIPS DAVV · M.Tech IT · 2026-27 · Semester II (Revised Academic Calendar 2026-27)
+// Classes: 18 Dec 2026 - 11 Mar 2027 · End-sem exams: 18 Mar - 13 Apr 2027 · Summer break from 14 Apr 2027.
+const START = '2026-12-18';
+const END = '2027-04-13';
+const CLASSES_END = '2027-03-11';
 
 const subjects: Subject[] = [
   { id: 'it201', code: 'IT-201', name: 'Mathematics-II', faculty: 'Dr. Naresh Dembla', type: 'theory', credits: 4, color: '#1d8f88' },
@@ -60,30 +61,37 @@ const schedule: Record<number, { subjectId: string; startTime: string; endTime: 
 };
 
 const calendarSeed: CalendarEvent[] = [
-  { id: 'e-1', date: '2026-12-17', label: 'Semester II begins', type: 'milestone' },
+  { id: 'e-1', date: '2026-12-18', label: 'Classes begin', type: 'milestone' },
   { id: 'e-2', date: '2026-12-25', label: 'Christmas', type: 'holiday' },
   { id: 'e-3', date: '2027-01-01', label: 'New Year', type: 'holiday' },
-  { id: 'e-4', date: '2027-03-15', label: 'Mid semester exam (tentative)', type: 'exam' },
-  { id: 'e-5', date: '2027-04-14', label: 'Ambedkar Jayanti', type: 'holiday' },
-  { id: 'e-6', date: '2027-05-24', label: 'End semester exam begins', type: 'exam' },
-  { id: 'e-7', date: '2027-06-10', label: 'End semester exam ends', type: 'exam' },
-  { id: 'e-8', date: '2027-06-30', label: 'Semester ends', type: 'milestone' },
+  { id: 'e-4', date: '2027-01-15', label: 'Class Test I', type: 'exam' },
+  { id: 'e-5', date: '2027-01-26', label: 'Republic Day', type: 'holiday' },
+  { id: 'e-6', date: '2027-02-10', label: 'Class Test II', type: 'exam' },
+  { id: 'e-7', date: '2027-03-08', label: 'Class Test III', type: 'exam' },
+  { id: 'e-8', date: '2027-03-11', label: 'Classes end', type: 'milestone' },
+  { id: 'e-9', date: '2027-03-18', label: 'End-sem exams begin', type: 'exam' },
+  { id: 'e-10', date: '2027-04-13', label: 'End-sem exams end', type: 'exam' },
+  { id: 'e-11', date: '2027-04-14', label: 'Summer break starts', type: 'milestone' },
+  { id: 'e-12', date: '2027-06-20', label: 'Summer break ends', type: 'milestone' },
 ];
 
 function dateToIso(date: Date) { return date.toISOString().slice(0, 10); }
 
 function seedLectures(): Lecture[] {
+  const holidayDates = new Set(calendarSeed.filter((event) => event.type === 'holiday').map((event) => event.date));
   const result: Lecture[] = [];
   let serial = 0;
   const cursor = new Date(`${START}T12:00:00`);
-  const end = new Date(`${END}T12:00:00`);
+  const end = new Date(`${CLASSES_END}T12:00:00`);
   while (cursor <= end) {
     const day = cursor.getDay();
-    if (schedule[day]) schedule[day].forEach((slot) => {
-      const date = dateToIso(cursor);
-      const status: AttendanceStatus = 'upcoming';
-      result.push({ id: `lecture-${serial++}`, date, ...slot, status, note: '' });
-    });
+    const date = dateToIso(cursor);
+    if (day !== 0 && !holidayDates.has(date) && schedule[day]) {
+      schedule[day].forEach((slot) => {
+        const status: AttendanceStatus = 'upcoming';
+        result.push({ id: `lecture-${serial++}`, date, ...slot, status, note: '' });
+      });
+    }
     cursor.setDate(cursor.getDate() + 1);
   }
   return result;
@@ -91,7 +99,7 @@ function seedLectures(): Lecture[] {
 
 function initialData(): AppData {
   return {
-    dataVersion: 6,
+    dataVersion: 7,
     subjects,
     lectures: seedLectures(),
     events: calendarSeed,
@@ -158,7 +166,7 @@ function App() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result as string) as AppData;
-        if (!parsed || parsed.dataVersion !== 6) throw new Error('Unsupported backup version.');
+        if (!parsed || parsed.dataVersion !== 7) throw new Error('Unsupported backup version.');
         setData(parsed);
         storage.save(parsed);
         notify('Backup restored to this device.');
