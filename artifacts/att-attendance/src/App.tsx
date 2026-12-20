@@ -29,12 +29,14 @@ import {
   X,
   CircleCheck,
 } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import { Link, Route, Switch, useLocation } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
 import SyllabusPage from '@/pages/syllabus';
 import type { AppData, AttendanceStatus, CalendarEvent, Lecture, Subject, UserProfile } from '@/lib/types';
 import { storage } from '@/lib/storage';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 const APP_TODAY = new Date().toISOString().slice(0, 10);
 
@@ -101,7 +103,7 @@ function seedLectures(): Lecture[] {
 
 function initialData(): AppData {
   return {
-    dataVersion: 7,
+    dataVersion: 8,
     subjects,
     lectures: seedLectures(),
     events: calendarSeed,
@@ -119,6 +121,7 @@ function App() {
   const [data, setData] = useState<AppData | null>(null);
   const [toast, setToast] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [importPending, setImportPending] = useState<File | null>(null);
 
   useEffect(() => {
     const stored = storage.load();
@@ -148,37 +151,106 @@ function App() {
 
   const handleExport = () => {
     if (!data) return;
-    const json = JSON.stringify(data, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet([{
+      'Profile label': data.profile.name,
+      Email: data.profile.email,
+      'Minimum attendance threshold (%)': data.profile.threshold,
+      'Semester start': data.profile.semesterStart,
+      'Semester end': data.profile.semesterEnd,
+    }]), 'Profile');
+
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data.subjects.map((s) => ({
+      ID: s.id,
+      Code: s.code,
+      Name: s.name,
+      Faculty: s.faculty,
+      Type: s.type,
+      Credits: s.credits,
+      Color: s.color,
+    }))), 'Subjects');
+
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data.lectures.map((l) => ({
+      ID: l.id,
+      Date: l.date,
+      'Subject ID': l.subjectId,
+      'Start time': l.startTime,
+      'End time': l.endTime,
+      Status: l.status,
+      Note: l.note,
+    }))), 'Attendance logs');
+
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data.events.map((e) => ({
+      ID: e.id,
+      Date: e.date,
+      Label: e.label,
+      Type: e.type,
+    }))), 'Calendar events');
+
+    const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `att-sem2-${data.profile.semesterStart}-to-${data.profile.semesterEnd}.json`;
+    a.download = `att-sem2-${data.profile.semesterStart}-to-${data.profile.semesterEnd}.xlsx`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    notify('Attendance backup downloaded to this device.');
+    notify('Attendance backup exported to Excel.');
   };
 
   const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    setImportPending(file);
+    event.target.value = '';
+  };
+
+  const confirmImport = () => {
+    const file = importPending;
+    if (!file || !data) return;
+    setImportPending(null);
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result as string) as AppData;
-        if (!parsed || parsed.dataVersion !== 7) throw new Error('Unsupported backup version.');
-        setData(parsed);
-        storage.save(parsed);
-        notify('Backup restored to this device.');
+        const ab = reader.result as ArrayBuffer;
+        const workbook = XLSX.read(ab, { type: 'array' });
+        const readSheet = (name: string) => {
+          const ws = workbook.Sheets[name];
+          return ws ? (XLSX.utils.sheet_to_json(ws, { raw: true }) as Record<string, unknown>[]) : [];
+        };
+        const profileRows = readSheet('Profile');
+        const subjects = readSheet('Subjects') as Subject[];
+        const lectures = readSheet('Attendance logs') as Lecture[];
+        const events = readSheet('Calendar events') as CalendarEvent[];
+        const profile = profileRows[0] ?? {};
+
+        const restored: AppData = {
+          dataVersion: 8,
+          subjects: subjects.length ? subjects : data.subjects,
+          lectures: lectures.length ? lectures : data.lectures,
+          events: events.length ? events : data.events,
+          profile: {
+            name: String(profile['Profile label'] ?? data.profile.name),
+            email: String(profile.Email ?? data.profile.email),
+            threshold: Number(profile['Minimum attendance threshold (%)'] ?? data.profile.threshold),
+            semesterStart: String(profile['Semester start'] ?? data.profile.semesterStart),
+            semesterEnd: String(profile['Semester end'] ?? data.profile.semesterEnd),
+          },
+        };
+        setData(restored);
+        storage.save(restored);
+        notify('Backup restored from Excel file.');
       } catch (error) {
         notify(error instanceof Error ? error.message : 'Invalid backup file.');
       }
     };
-    reader.readAsText(file);
-    event.target.value = '';
+    reader.readAsArrayBuffer(file);
   };
+
+  const cancelImport = () => { setImportPending(null); };
 
   return (
     <ErrorBoundary resetKey={window.location.pathname}>
@@ -194,6 +266,20 @@ function App() {
         </Switch>
       </Shell>
       {toast && <div className="toast" data-testid="status-toast">{toast}</div>}
+      {importPending && (
+        <AlertDialog open={true} onOpenChange={(open) => { if (!open) setImportPending(null); }}>
+          <AlertDialogContent>
+            <AlertDialogTitle>Import from Excel?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will replace all current data on this device — profile label, subjects, attendance logs, and calendar events — with the selected Excel file. This cannot be undone.
+            </AlertDialogDescription>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={cancelImport}>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={confirmImport}>Import and replace all data</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </ErrorBoundary>
   );
 }
@@ -806,7 +892,7 @@ function SettingsPage({ data, onSave, onExport, onImport, notify }: { data: AppD
                     <Download className="icon" style={{ width: 14, height: 14 }} /> Export backup
                   </button>
                 </div>
-                <div className="form-hint" style={{ marginTop: 4 }}>Download a JSON copy of your attendance, subjects, and calendar to this device.</div>
+                <div className="form-hint" style={{ marginTop: 4 }}>Download an Excel copy of your profile, subjects, attendance logs, and calendar events to this device.</div>
               </div>
             </div>
             <div className="connection-box" style={{ marginTop: 10 }}>
@@ -815,10 +901,10 @@ function SettingsPage({ data, onSave, onExport, onImport, notify }: { data: AppD
                 <div style={{ fontWeight: 600 }}>
                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'hsl(var(--accent))', color: 'hsl(var(--accent-foreground))', padding: '6px 10px', fontSize: 12, borderRadius: 7, cursor: 'pointer' }}>
                     <Upload className="icon" style={{ width: 14, height: 14 }} /> Import backup
-                    <input className="input" type="file" accept=".json" style={{ display: 'none' }} data-testid="input-import-backup" onChange={onImport} />
+                    <input className="input" type="file" accept=".xlsx" style={{ display: 'none' }} data-testid="input-import-backup" onChange={onImport} />
                   </label>
                 </div>
-                <div className="form-hint" style={{ marginTop: 4 }}>Restore a previously exported JSON backup on this device.</div>
+                <div className="form-hint" style={{ marginTop: 4 }}>Restore a previously exported Excel backup on this device. All current data will be replaced.</div>
               </div>
             </div>
           </div>
