@@ -1,7 +1,7 @@
 import type { AppData } from './types';
 
-const STORAGE_KEY = 'att-attendance-v4';
-const DATA_VERSION = 4;
+const STORAGE_KEY = 'att-attendance-v5';
+const DATA_VERSION = 5;
 
 export const storage = {
   load(): AppData | null {
