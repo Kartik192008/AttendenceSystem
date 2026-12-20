@@ -118,23 +118,25 @@ function neededForThreshold(present: number, total: number, threshold: number) {
 function skipBuffer(present: number, total: number, threshold: number) { return Math.max(0, Math.floor((100 * present - threshold * total) / threshold)); }
 
 function App() {
-  const [data, setData] = useState<AppData | null>(null);
+  const [data, setData] = useState<AppData>(() => {
+    try {
+      return storage.load() ?? initialData();
+    } catch {
+      return initialData();
+    }
+  });
   const [toast, setToast] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [importPending, setImportPending] = useState<File | null>(null);
 
+  // Seed localStorage when it is empty so data persists across reloads.
   useEffect(() => {
-    const stored = storage.load();
-    if (stored) {
-      setData(stored);
-    } else {
-      setData(initialData());
-      storage.save(initialData());
+    if (!storage.load()) {
+      storage.save(data);
     }
   }, []);
 
   useEffect(() => {
-    if (!data) return;
     const timer = window.setTimeout(() => {
       storage.save(data);
     }, 400);
